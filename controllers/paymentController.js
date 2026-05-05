@@ -22,8 +22,8 @@ exports.createCheckoutSession = async (req, res) => {
 
       mode: "payment",
 
-      success_url: "http://localhost:5173/payment-success",
-      cancel_url: "http://localhost:5173/payment-error",
+      success_url: "https://recruitment-frondend.vercel.app/payment-success",
+      cancel_url: "https://recruitment-frondend.vercel.app/payment-error",
     });
 
     res.json({ url: session.url });
