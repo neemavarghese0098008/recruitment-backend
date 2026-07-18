@@ -4,6 +4,21 @@ const userController = require('../controllers/userController');
 //2 route define
 const userRouter = express.Router();
 
+
+const multer = require("multer");
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "uploads/");
+  },
+
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + "-" + file.originalname);
+  }
+});
+
+const upload = multer({ storage });
+
 const {
   getCandidates,
   createCandidate,
@@ -26,7 +41,11 @@ userRouter.post('/google-login', userController.googleLoginUser);
 
 //get Candidate
 userRouter.get("/candidates", getCandidates);
-userRouter.post("/candidates", createCandidate);
+userRouter.post(
+  "/candidates",
+  upload.single("resume"),
+  createCandidate
+);
 userRouter.put("/candidates/:id", updateCandidateStatus);
 userRouter.delete("/candidates/:id", deleteCandidate);
 

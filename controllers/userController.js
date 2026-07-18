@@ -127,10 +127,17 @@ const getCandidates = async (req, res) => {
 //create candidate
 const createCandidate = async (req, res) => {
   try {
+
     const newCandidate = new Candidate({
-  ...req.body,
-  appliedDate: new Date().toISOString().split("T")[0], // ✅ FIX
-});
+      ...req.body,
+
+      resume: req.file ? req.file.path : "",
+
+      resumeName: req.file ? req.file.originalname : "",
+
+      appliedDate: new Date().toISOString().split("T")[0],
+    });
+
     await newCandidate.save();
 
     res.status(201).json({
@@ -139,6 +146,7 @@ const createCandidate = async (req, res) => {
     });
 
   } catch (error) {
+    console.log(error);
     res.status(500).json({ message: error.message });
   }
 };
