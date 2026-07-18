@@ -26,7 +26,13 @@ const candidateSchema = new mongoose.Schema({
   govt: String,
 
   // resume
-  resume: String,
+  resume: {
+  type: String
+},
+
+resumeName: {
+  type: String
+},
 
   status: {
     type: String,

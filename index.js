@@ -45,7 +45,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // Serve uploaded images
-app.use("/uploads", express.static(uploadDir));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // ---------- IMAGE UPLOAD API ----------
 app.post("/api/upload", upload.single("image"), (req, res) => {
