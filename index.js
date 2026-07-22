@@ -1,11 +1,14 @@
 // ---------- IMPORTS ----------
 const express = require("express");
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+const cloudinary = require("./config/cloudinary");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const cors = require("cors");
 const dns = require("dns");
 require("dotenv").config();
+console.log("Cloud Name:", process.env.CLOUDINARY_CLOUD_NAME);
+console.log("API Key:", process.env.CLOUDINARY_API_KEY ? "Loaded" : "Missing");
+console.log("API Secret:", process.env.CLOUDINARY_API_SECRET ? "Loaded" : "Missing");
 const postRoutes = require("./router/postRoutes");
 const adminRoutes = require("./router/adminRoutes"); 
 
@@ -24,39 +27,31 @@ app.use(express.json());
 
 
 // ---------- 🔥 MULTER CONFIG (PASTE HERE) ----------
-const uploadDir = path.join(__dirname, "uploads");
-
-// Create uploads folder if it doesn't exist
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + path.extname(file.originalname));
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: "recruitment",
+    allowed_formats: ["jpg", "jpeg", "png", "webp"],
   },
 });
-
-
 
 const upload = multer({ storage });
 
 // Serve uploaded images
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 
 // ---------- IMAGE UPLOAD API ----------
 app.post("/api/upload", upload.single("image"), (req, res) => {
-  const imageUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+
+  console.log("========== FILE ==========");
+  console.log(req.file);
+  console.log("==========================");
 
   res.json({
-    imageUrl,
+    imageUrl: req.file.path,
   });
+
 });
-
-
 // ---------- ROUTES ----------
 const userRoute = require("./router/userRoute");
 const paymentRoutes = require("./router/paymentRoutes");
